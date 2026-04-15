@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BullBot — Global Stock Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<!-- LOGIN PAGE -->
+<div id="login-page" class="page active">
+  <div class="login-bg">
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="bull-mark">B</div>
+      <div>
+        <div class="brand-name">BULLBOT</div>
+        <div class="brand-tagline">GLOBAL MARKET INTELLIGENCE</div>
+      </div>
+    </div>
+    <div class="login-title">Access Terminal</div>
+    <div class="login-form">
+      <div class="field">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" id="login-email" placeholder="trader@example.com">
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <input type="password" id="login-pass" placeholder="••••••••">
+      </div>
+      <div class="login-error" id="login-error"></div>
+      <button class="btn-primary" onclick="handleLogin()">ACCESS TERMINAL</button>
+      <div class="login-switch">No account? <span onclick="showPage('signup-page')">Sign up free</span></div>
+    </div>
+    <div class="login-demo">
+      <span onclick="demoLogin()">Try demo account →</span>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNUP PAGE -->
+<div id="signup-page" class="page">
+  <div class="login-bg">
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="bull-mark">B</div>
+      <div>
+        <div class="brand-name">BULLBOT</div>
+        <div class="brand-tagline">GLOBAL MARKET INTELLIGENCE</div>
+      </div>
+    </div>
+    <div class="login-title">Create Account</div>
+    <div class="login-form">
+      <div class="field">
+        <label>FULL NAME</label>
+        <input type="text" id="signup-name" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" id="signup-email" placeholder="trader@example.com">
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <input type="password" id="signup-pass" placeholder="Min 6 characters">
+      </div>
+      <div class="login-error" id="signup-error"></div>
+      <button class="btn-primary" onclick="handleSignup()">CREATE ACCOUNT</button>
+      <div class="login-switch">Already have an account? <span onclick="showPage('login-page')">Sign in</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashboard-page" class="page">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-logo">
+        <div class="bull-mark sm">B</div>
+        <span class="brand-name sm">BULLBOT</span>
+      </div>
+      <div class="live-badge">
+        <span class="live-dot"></span>LIVE
+      </div>
+    </div>
+    <div class="ticker-wrap">
+      <div class="ticker-track" id="ticker-track"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill" id="user-name-display">TRADER</div>
+      <button class="btn-logout" onclick="handleLogout()">LOGOUT</button>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav class="mainnav">
+    <button class="nav-btn active" onclick="switchTab('overview',this)">OVERVIEW</button>
+    <button class="nav-btn" onclick="switchTab('india',this)">INDIA NSE</button>
+    <button class="nav-btn" onclick="switchTab('us',this)">US STOCKS</button>
+    <button class="nav-btn" onclick="switchTab('crypto',this)">CRYPTO</button>
+    <button class="nav-btn" onclick="switchTab('watchlist',this)">WATCHLIST</button>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview" class="tab active">
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-label">TOTAL SCANNED</div>
+          <div class="stat-value" id="s-total">—</div>
+          <div class="stat-sub">across all markets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">BUY SIGNALS</div>
+          <div class="stat-value green" id="s-buys">—</div>
+          <div class="stat-sub">high confidence only</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">WATCHLIST</div>
+          <div class="stat-value amber" id="s-watch">—</div>
+          <div class="stat-sub">potential opportunities</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">LAST UPDATED</div>
+          <div class="stat-value sm" id="s-time">—</div>
+          <div class="stat-sub">auto-refreshes daily</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">TOP GLOBAL BUYS <span class="badge green">LIVE</span></div>
+          <div id="overview-buys"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">AVOID TODAY <span class="badge red">HIGH RISK</span></div>
+          <div id="overview-avoids"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">ML CONFIDENCE SCORES — TOP PICKS</div>
+        <div class="chart-wrap">
+          <canvas id="scoreChart" role="img" aria-label="ML confidence scores for top picks"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">MARKET BREAKDOWN</div>
+        <div id="market-breakdown"></div>
+      </div>
+    </div>
+
+    <!-- INDIA TAB -->
+    <div id="tab-india" class="tab">
+      <div class="panel">
+        <div class="panel-head">INDIA NSE — ALL SIGNALS</div>
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="filterSignals('india','ALL',this)">ALL</button>
+          <button class="filter-btn" onclick="filterSignals('india','BUY',this)">BUY</button>
+          <button class="filter-btn" onclick="filterSignals('india','WATCH',this)">WATCH</button>
+          <button class="filter-btn" onclick="filterSignals('india','AVOID',this)">AVOID</button>
+        </div>
+        <div id="india-signals"></div>
+      </div>
+    </div>
+
+    <!-- US TAB -->
+    <div id="tab-us" class="tab">
+      <div class="panel">
+        <div class="panel-head">US STOCKS — ALL SIGNALS</div>
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="filterSignals('us','ALL',this)">ALL</button>
+          <button class="filter-btn" onclick="filterSignals('us','BUY',this)">BUY</button>
+          <button class="filter-btn" onclick="filterSignals('us','WATCH',this)">WATCH</button>
+          <button class="filter-btn" onclick="filterSignals('us','AVOID',this)">AVOID</button>
+        </div>
+        <div id="us-signals"></div>
+      </div>
+    </div>
+
+    <!-- CRYPTO TAB -->
+    <div id="tab-crypto" class="tab">
+      <div class="panel">
+        <div class="panel-head">CRYPTO — ALL SIGNALS</div>
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="filterSignals('crypto','ALL',this)">ALL</button>
+          <button class="filter-btn" onclick="filterSignals('crypto','BUY',this)">BUY</button>
+          <button class="filter-btn" onclick="filterSignals('crypto','WATCH',this)">WATCH</button>
+          <button class="filter-btn" onclick="filterSignals('crypto','AVOID',this)">AVOID</button>
+        </div>
+        <div id="crypto-signals"></div>
+      </div>
+    </div>
+
+    <!-- WATCHLIST TAB -->
+    <div id="tab-watchlist" class="tab">
+      <div class="panel">
+        <div class="panel-head">MY WATCHLIST <span class="badge amber">PERSONAL</span></div>
+        <div class="watchlist-empty" id="watchlist-empty">
+          <div class="empty-icon">★</div>
+          <div>No stocks in watchlist yet</div>
+          <div class="empty-sub">Click the star on any signal to add it here</div>
+        </div>
+        <div id="watchlist-signals"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    BULLBOT © 2026 — For educational purposes only. Not financial advice. Always do your own research.
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
